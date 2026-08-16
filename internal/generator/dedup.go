@@ -15,8 +15,5 @@ func deduplicatePasswords(passwords []string) []string {
 		unique = append(unique, password)
 	}
 
-	if len(unique) > 0 {
-		return unique[:len(unique)-1]
-	}
 	return unique
 }
