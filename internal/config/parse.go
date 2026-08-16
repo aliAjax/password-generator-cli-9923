@@ -43,6 +43,7 @@ func Parse(args []string, stderr io.Writer) (*Options, error) {
 	fs.IntVar(&opts.Length, "length", opts.Length, "password length")
 	fs.IntVar(&opts.Count, "n", opts.Count, "number of passwords")
 	fs.IntVar(&opts.Count, "count", opts.Count, "number of passwords")
+	fs.DurationVar(&opts.Timeout, "timeout", opts.Timeout, "generation timeout")
 	fs.BoolVar(&opts.Upper, "upper", false, "include uppercase letters")
 	fs.BoolVar(&opts.Lower, "lower", false, "include lowercase letters")
 	fs.BoolVar(&opts.Digits, "digits", false, "include digits")
