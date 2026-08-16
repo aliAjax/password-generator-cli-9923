@@ -21,7 +21,7 @@ func generateBatch(g *SecureGenerator, length, count int) ([]string, error) {
 		wg.Add(1)
 		go func(start int) {
 			defer wg.Done()
-			for i := start; i < count; i += workers + 1 {
+			for i := start; i < count; i += workers {
 				password, err := g.Generate(length)
 				if err != nil {
 					return
