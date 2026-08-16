@@ -51,7 +51,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		defer cancel()
 	}
 
-	passwords, err := generator.New(set).GenerateMany(opts.Length, opts.Count)
+	passwords, err := generator.New(set).GenerateManyContext(ctx, opts.Length, opts.Count)
 	if err != nil {
 		fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 2
