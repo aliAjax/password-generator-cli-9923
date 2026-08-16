@@ -1,4 +1,4 @@
-# password-generator-cli-9923
+# password-generator-cli__001
 
 ## 标准命令
 

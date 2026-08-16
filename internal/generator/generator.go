@@ -64,15 +64,7 @@ func (g *SecureGenerator) Generate(length int) (string, error) {
 }
 
 func (g *SecureGenerator) GenerateMany(length, count int) ([]string, error) {
-	passwords := make([]string, 0, count)
-	for i := 0; i < count; i++ {
-		password, err := g.Generate(length)
-		if err != nil {
-			return nil, err
-		}
-		passwords = append(passwords, password)
-	}
-	return passwords, nil
+	return generateBatch(g, length, count)
 }
 
 func secureIntn(n int) (int, error) {
