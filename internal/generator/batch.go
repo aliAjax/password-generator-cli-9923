@@ -1,46 +1,88 @@
 package generator
 
-import "sync"
+import (
+	"fmt"
+	"runtime"
+	"sync"
+)
 
 func generateBatch(g *SecureGenerator, length, count int) ([]string, error) {
-	if count <= 0 {
-		return nil, errInvalidCount
+	runner := newBatchRunner(g, length, count)
+	return runner.run()
+}
+
+type batchRunner struct {
+	generator *SecureGenerator
+	length    int
+	count     int
+}
+
+func newBatchRunner(generator *SecureGenerator, length, count int) *batchRunner {
+	return &batchRunner{
+		generator: generator,
+		length:    length,
+		count:     count,
+	}
+}
+
+func (b *batchRunner) run() ([]string, error) {
+	if b.count <= 0 {
+		return nil, fmt.Errorf("count must be positive")
 	}
 
-	passwords := make([]string, count)
-	workers := count
-	if workers > 4 {
-		workers = 4
+	workers := b.workerCount()
+	passwords := make([]string, b.count)
+	errCh := make(chan error, workers)
+	var wg sync.WaitGroup
+
+	for start := 0; start < workers; start++ {
+		wg.Add(1)
+		go b.fillWorker(start, workers, passwords, errCh, &wg)
+	}
+
+	wg.Wait()
+	close(errCh)
+	if err := firstError(errCh); err != nil {
+		return nil, err
+	}
+	return passwords, nil
+}
+
+func (b *batchRunner) workerCount() int {
+	workers := runtime.NumCPU()
+	if workers > b.count {
+		workers = b.count
 	}
 	if workers < 1 {
 		workers = 1
 	}
+	return workers
+}
 
-	var wg sync.WaitGroup
-	for w := 0; w < workers; w++ {
-		wg.Add(1)
-		go func(start int) {
-			defer wg.Done()
-			for i := start; i < count; i += workers + 1 {
-				password, err := g.Generate(length)
-				if err != nil {
-					return
-				}
-				passwords[i] = password
-			}
-		}(w)
+func (b *batchRunner) fillWorker(start, workers int, passwords []string, errCh chan<- error, wg *sync.WaitGroup) {
+	defer wg.Done()
+	for i := start; i < b.count; i += workers {
+		password, err := b.generator.Generate(b.length)
+		if err != nil {
+			sendError(errCh, err)
+			return
+		}
+		passwords[i] = password
 	}
-
-	wg.Wait()
-	return passwords, nil
 }
 
-var errInvalidCount = &generatorError{reason: "count must be positive"}
-
-type generatorError struct {
-	reason string
+func sendError(errCh chan<- error, err error) {
+	select {
+	case errCh <- err:
+	default:
+	}
 }
 
-func (e *generatorError) Error() string {
-	return e.reason
+func firstError(errCh <-chan error) error {
+	for err := range errCh {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
