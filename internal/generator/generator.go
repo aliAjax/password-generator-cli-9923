@@ -72,7 +72,7 @@ func (g *SecureGenerator) GenerateMany(length, count int) ([]string, error) {
 		}
 		passwords = append(passwords, password)
 	}
-	return passwords, nil
+	return deduplicatePasswords(passwords), nil
 }
 
 func secureIntn(n int) (int, error) {
