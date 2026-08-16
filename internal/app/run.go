@@ -49,6 +49,14 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 
+	if opts.Output != "" {
+		if err := output.WritePasswordsToFile(opts.Output, passwords); err != nil {
+			fmt.Fprintf(stderr, "Error: write output: %v\n", err)
+			return 1
+		}
+		return 0
+	}
+
 	if err := output.WritePasswords(stdout, passwords); err != nil {
 		fmt.Fprintf(stderr, "Error: write output: %v\n", err)
 		return 1

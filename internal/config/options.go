@@ -9,6 +9,7 @@ const (
 type Options struct {
 	Length           int
 	Count            int
+	Output           string
 	Upper            bool
 	Lower            bool
 	Digits           bool

@@ -14,6 +14,7 @@ Generate cryptographically secure random passwords to stdout.
 Options:
   -l, --length int          password length (default 16)
   -n, --count int           number of passwords to generate (default 1)
+      --output string        write passwords to a file instead of stdout
       --upper               include uppercase letters
       --lower               include lowercase letters
       --digits              include digits
@@ -43,6 +44,7 @@ func Parse(args []string, stderr io.Writer) (*Options, error) {
 	fs.IntVar(&opts.Length, "length", opts.Length, "password length")
 	fs.IntVar(&opts.Count, "n", opts.Count, "number of passwords")
 	fs.IntVar(&opts.Count, "count", opts.Count, "number of passwords")
+	fs.StringVar(&opts.Output, "output", "", "write passwords to a file instead of stdout")
 	fs.BoolVar(&opts.Upper, "upper", false, "include uppercase letters")
 	fs.BoolVar(&opts.Lower, "lower", false, "include lowercase letters")
 	fs.BoolVar(&opts.Digits, "digits", false, "include digits")
