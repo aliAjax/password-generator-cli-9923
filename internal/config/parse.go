@@ -53,7 +53,7 @@ func Parse(args []string, stderr io.Writer) (*Options, error) {
 		return nil, err
 	}
 	if fs.NArg() > 0 {
-		return nil, fmt.Errorf("unexpected positional argument %q", fs.Arg(0))
+		return nil, fmt.Errorf("%w: unexpected positional argument %q", ErrInvalidArguments, fs.Arg(0))
 	}
 
 	if !opts.Upper && !opts.Lower && !opts.Digits && !opts.Symbols {

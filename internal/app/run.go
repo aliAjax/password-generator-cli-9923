@@ -21,13 +21,13 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if err != nil {
-		fmt.Fprintf(stderr, "Error: %v\n\n", err)
+		fmt.Fprintf(stderr, "Error: %s\n\n", config.FormatUserError(err))
 		config.WriteUsage(stderr)
 		return 2
 	}
 
 	if err := validate.Options(*opts); err != nil {
-		fmt.Fprintf(stderr, "Error: %v\n", err)
+		fmt.Fprintf(stderr, "Error: %s\n", config.FormatUserError(err))
 		return 2
 	}
 
@@ -39,18 +39,18 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		ExcludeAmbiguous: opts.ExcludeAmbiguous,
 	})
 	if err != nil {
-		fmt.Fprintf(stderr, "Error: %v\n", err)
+		fmt.Fprintf(stderr, "Error: %s\n", config.FormatUserError(err))
 		return 2
 	}
 
 	passwords, err := generator.New(set).GenerateMany(opts.Length, opts.Count)
 	if err != nil {
-		fmt.Fprintf(stderr, "Error: %v\n", err)
+		fmt.Fprintf(stderr, "Error: %s\n", config.FormatUserError(err))
 		return 2
 	}
 
 	if err := output.WritePasswords(stdout, passwords); err != nil {
-		fmt.Fprintf(stderr, "Error: write output: %v\n", err)
+		fmt.Fprintf(stderr, "Error: write output: %s\n", config.FormatUserError(err))
 		return 1
 	}
 

@@ -9,10 +9,10 @@ import (
 // Options validates parsed command-line options.
 func Options(opts config.Options) error {
 	if opts.Length < 1 {
-		return fmt.Errorf("length must be at least 1")
+		return config.WrapValidationError("length", "must be at least 1", nil)
 	}
 	if opts.Count < 1 {
-		return fmt.Errorf("count must be at least 1")
+		return config.WrapValidationError("count", "must be at least 1", nil)
 	}
 
 	selected := selectedCategoryCount(opts)
@@ -20,11 +20,11 @@ func Options(opts config.Options) error {
 		return fmt.Errorf("at least one character class must be enabled")
 	}
 	if opts.Length < selected {
-		return fmt.Errorf(
+		return config.WrapValidationError("length", fmt.Sprintf(
 			"length %d is too short to include all %d selected character classes",
 			opts.Length,
 			selected,
-		)
+		), nil)
 	}
 
 	return nil
